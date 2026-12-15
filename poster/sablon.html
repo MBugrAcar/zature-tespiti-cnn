@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Zatürre Tespiti Posteri</title>
+<!-- Tüm sayılar results.json'dan Jinja2 ile doldurulur (poster/olustur.py). Elle sayı yazmayın. -->
+<style>
+  @page { size: 420mm 594mm; margin: 0; }
+  :root { --lacivert: #233a95; --yesil: #1a7a4c; --acik-yesil: #e8f3ec; --metin: #1d2330; --gri: #5a606b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 420mm; height: 594mm; overflow: hidden; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--metin); font-size: 26pt;
+         line-height: 1.24; padding: 12mm 14mm 10mm 14mm; background: #fff;
+         display: flex; flex-direction: column; }
+  .ust-cizgi { height: 2mm; background: var(--lacivert); }
+  header { display: grid; grid-template-columns: 46mm 1fr 12mm; align-items: center; padding: 4mm 0 4mm; }
+  .logo { width: 40mm; height: 40mm; object-fit: contain; }
+  .baslik { text-align: center; }
+  h1 { font-size: 40pt; line-height: 1.08; color: var(--lacivert); font-weight: 800; }
+  .yazarlar { font-size: 28pt; margin-top: 3mm; }
+  .kurum { font-size: 19pt; color: var(--gri); margin-top: 1mm; }
+  .alt-cizgi { height: 4mm; background: var(--lacivert); margin-bottom: 7mm; }
+  main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 9mm; flex: 1; min-height: 0; margin-bottom: 6mm; }
+  .sutun { display: flex; flex-direction: column; gap: 5mm; overflow: hidden; min-height: 0; }
+  section { border: 0.6mm solid var(--lacivert); background: #fff; }
+  section.yesil { border-color: var(--yesil); background: var(--acik-yesil); }
+  section.uzat { flex: 1; }
+  section h2 { background: var(--lacivert); color: #fff; font-size: 34pt; padding: 1.8mm 4.5mm; display: flex;
+               align-items: center; gap: 3.5mm; font-weight: 700; line-height: 1.15; }
+  section.yesil h2 { background: var(--yesil); }
+  .no { background: #fff; color: var(--lacivert); border-radius: 50%; width: 11mm; height: 11mm; display: inline-flex;
+        align-items: center; justify-content: center; font-size: 20pt; font-weight: 800; flex: none; }
+  section.yesil .no { color: var(--yesil); }
+  .icerik { padding: 3mm 4.5mm 3.2mm; }
+  p { margin-bottom: 2.5mm; }
+  p:last-child { margin-bottom: 0; }
+  ul { padding-left: 7mm; }
+  li { margin-bottom: 1.2mm; }
+  b.v { color: var(--lacivert); }
+  figure { margin: 1mm 0 2.2mm; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 17pt; line-height: 1.2; color: #333; margin-top: 1.2mm; }
+  figcaption b { color: var(--lacivert); }
+  table { width: 100%; border-collapse: collapse; font-size: 18pt; margin: 1mm 0 3mm; }
+  caption { text-align: left; font-size: 17pt; margin-bottom: 1.2mm; }
+  caption b { color: var(--lacivert); }
+  th, td { padding: 0.9mm 1.2mm; text-align: center; white-space: nowrap; }
+  th { border-top: 0.5mm solid #222; border-bottom: 0.35mm solid #222; font-weight: 700; }
+  td:first-child, th:first-child { text-align: left; white-space: normal; }
+  tr:last-child td { border-bottom: 0.5mm solid #222; }
+  tr.vurgu td { background: #eef1fa; font-weight: 700; }
+  .ana-bulgu { border: 0.8mm solid var(--yesil); background: var(--acik-yesil); padding: 3.5mm 4.5mm; }
+  .ana-bulgu b.etiket { color: var(--yesil); }
+  .kaynak { font-size: 11pt; line-height: 1.22; }
+  .kaynak p { margin-bottom: 1.5mm; }
+  .iletisim { display: grid; grid-template-columns: 1fr 30mm; gap: 4mm; align-items: center; font-size: 20pt; }
+  .qr { width: 30mm; height: 30mm; display: block; }
+  .uyari { font-size: 18pt; line-height: 1.22; border-left: 1.8mm solid #c0392b; padding: 1.8mm 3.5mm;
+           background: #fbeeee; margin-top: 2mm; }
+  footer { background: var(--lacivert); color: #fff;
+           font-size: 18pt; padding: 2.2mm 4.5mm; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="ust-cizgi"></div>
+<header>
+  <img class="logo" src="varliklar/logo.png" alt="Bolu Abant İzzet Baysal Üniversitesi logosu">
+  <div class="baslik">
+    <h1>Sıfırdan Eğitilen CNN, Göğüs Röntgeninde<br>Zatürreyi {{ te_yuzde.recall }} Duyarlılıkla Saptadı</h1>
+    <div class="yazarlar">Melih Buğra ACAR</div>
+    <div class="kurum">Bilgisayar Mühendisliği, Mühendislik Fakültesi, Bolu Abant İzzet Baysal Üniversitesi &nbsp;&nbsp; mbugra3418@gmail.com</div>
+  </div>
+  <div></div>
+</header>
+<div class="alt-cizgi"></div>
+
+<main>
+<!-- ======================= SÜTUN 1 ======================= -->
+<div class="sutun">
+  <section>
+    <h2><span class="no">1</span>Giriş</h2>
+    <div class="icerik">
+      <p>Zatürre röntgende beyazımsı yoğunluk olarak görülür; evrişimli sinir ağı (CNN) bunu öğrenebilir.
+        Veri dengesiz: ölçüt MCC [5].</p>
+    </div>
+  </section>
+
+  <section class="yesil">
+    <h2><span class="no">2</span>Amaç</h2>
+    <div class="icerik">
+      <p>Hazır ağırlık olmadan CNN eğitmek, basit modellerle ve çözünürlükle karşılaştırmak.</p>
+    </div>
+  </section>
+
+  <section class="uzat">
+    <h2><span class="no">3</span>Yöntem</h2>
+    <div class="icerik">
+      <figure>
+        <img src="{{ sekil }}/poster/mimari.png">
+        <figcaption><b>Şekil 1.</b> {{ mimari }} ağı ({{ param }} parametre), {{ boyut }}×{{ boyut }} girdi.</figcaption>
+      </figure>
+      <ul>
+        <li><b class="v">Veri:</b> PneumoniaMNIST [1], [2], {{ n.toplam }} röntgen.</li>
+        <li><b class="v">Deney:</b> 3 tohum, Optuna [4].</li>
+        <li><b class="v">Test:</b> bir kez kullanıldı.</li>
+      </ul>
+      <figure>
+        <img src="{{ sekil }}/poster/gui.png">
+        <figcaption><b>Şekil 2.</b> Canlı tahmin arayüzü: tahmin, olasılıklar, eşik; altta yüklenen röntgen ve Grad-CAM.</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= SÜTUN 2 ======================= -->
+<div class="sutun">
+  <section class="uzat">
+    <h2><span class="no">4</span>Bulgular</h2>
+    <div class="icerik">
+      <p>Yüksek çözünürlük MCC'yi artırdı, eğitimi uzattı.</p>
+      <figure>
+        <img src="{{ sekil }}/poster/cozunurluk.png">
+        <figcaption><b>Şekil 3.</b> Çözünürlüğe göre doğrulama MCC'si ve eğitim süresi (3 tohum, ort. ± std).</figcaption>
+      </figure>
+      <table>
+        <caption><b>Tablo 1.</b> Doğrulama kümesinde modeller (3 tohum). Param.: parametre sayısı (bin; mn = milyon).</caption>
+        <tr><th>Model</th><th>Param.</th><th>MCC</th><th>AUC</th></tr>
+        {% for m in modeller %}
+        <tr{% if loop.last %} class="vurgu"{% endif %}><td>{{ m.ad }}</td><td>{{ m.param }}</td><td>{{ m.mcc_kisa }}</td><td>{{ m.auc }}</td></tr>
+        {% endfor %}
+      </table>
+      <p>Testte zatürre röntgenlerinin {{ n_zature_test }}'ünden yalnız {{ km.fn }}'si kaçırıldı, ama
+        {{ n_normal_test }} normal röntgenin {{ km.fp }}'i zatürre sanıldı.</p>
+      <figure>
+        <img src="{{ sekil }}/poster/test.png">
+        <figcaption><b>Şekil 4.</b> Test kümesi: karışıklık matrisi (N normal, Z zatürre) ve ROC eğrisi.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="ana-bulgu">
+    <b class="etiket">Ana bulgu:</b> CNN testte MCC {{ te.mcc }} (%95 GA {{ gaesik.mcc }}) ve duyarlılık
+    {{ te_yuzde.recall }} elde etti. Ancak özgüllük {{ te_yuzde.ozgulluk }}'da kaldı.
+  </div>
+  <div class="uyari"><b>Etik not:</b> Bu sistem bir teşhis aracı değildir. Veri tek merkezden, 1–5 yaş çocuklardan
+    gelir [2].</div>
+</div>
+
+<!-- ======================= SÜTUN 3 ======================= -->
+<div class="sutun">
+  <section>
+    <h2><span class="no">5</span>Tartışma</h2>
+    <div class="icerik">
+      <p>MCC doğrulamada {{ cnn_mcc }}, testte {{ te.mcc }}. Olası neden: doğrulama eğitimle aynı kaynaktan
+        (hasta düzeyi bilinmiyor); test oranı farklı ({{ n.va_oran }} → {{ n.te_oran }}). AUC {{ te.roc_auc }}:
+        sorun sıralama değil, eşik ve aşırı güven.</p>
+      <figure>
+        <img src="{{ sekil }}/poster/gradcam.png">
+        <figcaption><b>Şekil 5.</b> Test kümesinden doğru ve yanlış tahminlerin Grad-CAM ısı haritaları [3]
+          (parantez içinde zatürre olasılığı).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="yesil">
+    <h2><span class="no">6</span>Sonuç</h2>
+    <div class="icerik">
+      <ul>
+        <li>CNN, basit modelleri geçti.</li>
+        <li>Zatürreyi nadiren kaçırdı, normali sık karıştırdı.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="uzat">
+    <h2><span class="no">7</span>Kaynaklar</h2>
+    <div class="icerik kaynak">
+      <p>[1] J. Yang <i>et al.</i>, "MedMNIST v2 – A large-scale lightweight benchmark for 2D and 3D biomedical image
+        classification," <i>Sci. Data</i>, vol. 10, no. 1, p. 41, 2023, doi: 10.1038/s41597-022-01721-8.</p>
+      <p>[2] D. S. Kermany <i>et al.</i>, "Identifying medical diagnoses and treatable diseases by image-based deep
+        learning," <i>Cell</i>, vol. 172, no. 5, pp. 1122–1131, 2018, doi: 10.1016/j.cell.2018.02.010.</p>
+      <p>[3] R. R. Selvaraju <i>et al.</i>, "Grad-CAM: Visual explanations from deep networks via gradient-based
+        localization," in <i>Proc. IEEE ICCV</i>, 2017, pp. 618–626, doi: 10.1109/ICCV.2017.74.</p>
+      <p>[4] T. Akiba, S. Sano, T. Yanase, T. Ohta, and M. Koyama, "Optuna: A next-generation hyperparameter
+        optimization framework," in <i>Proc. ACM SIGKDD</i>, 2019, pp. 2623–2631, doi: 10.1145/3292500.3330701.</p>
+      <p>[5] D. Chicco and G. Jurman, "The advantages of the Matthews correlation coefficient (MCC) over F1 score and
+        accuracy in binary classification evaluation," <i>BMC Genomics</i>, vol. 21, p. 6, 2020,
+        doi: 10.1186/s12864-019-6413-7.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">8</span>İletişim</h2>
+    <div class="icerik iletisim">
+      <div>mbugra3418@gmail.com<br>Kod, sonuçlar ve arayüz için QR kodu okutun.</div>
+      <img class="qr" src="varliklar/qr.png" alt="QR kod">
+    </div>
+  </section>
+</div>
+</main>
+
+<footer><span>Yapay Sinir Ağları dersi, proje posteri</span><span>Güz Dönemi, 16.12.2026, Laboratuvar</span></footer>
+</body>
+</html>

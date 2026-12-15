@@ -1,0 +1,17 @@
+# Ortam ve önbellek
+.venv/
+__pycache__/
+*.pyc
+
+# Veri: README'deki komutla MedMNIST'ten indirilir
+data/
+
+# Deney modelleri yeniden üretilebilir; yalnız GUI modeli repoda
+models/*
+!models/gui_model.pt
+
+# İptal edilen eski proje (büyük) ve repoya ait olmayan dosyalar
+eski_oksuruk/
+ornek_poster_ysa_a4.pdf
+qrcode_*.png
+results/log/
