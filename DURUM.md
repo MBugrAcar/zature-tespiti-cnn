@@ -92,3 +92,6 @@ Saatli ilerleme kaydı. En yeni kayıt en altta.
 - QR: kullanıcının eklediği qrcode_441669230_….png → poster/varliklar/qr.png (kopya, özgün dosya yerinde).
 - Yazar ve kurum: Melih Buğra ACAR; Bilgisayar Mühendisliği, Mühendislik Fakültesi, Bolu Abant İzzet Baysal Üniversitesi; e-posta başlıkta ve İletişim'de.
 - Denetim: taşma 0/0/0, başlık 2 satır, sayı karşılaştırmasında eşleşmeyen yok (e-posta adresindeki rakamlar sayı sayılmıyor).
+
+## 2026-12-15 10:06 — QR kodu güncellendi
+- Kullanıcının yenilediği QR dosyası poster/varliklar/qr.png'ye kopyalandı (yeni hedef: https://q.me-qr.com/75wju83c; eski: …/af717qy3). Poster yeniden üretildi; taşma 0/0/0.
