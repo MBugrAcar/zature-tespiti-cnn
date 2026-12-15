@@ -1,9 +1,55 @@
-# Göğüs Röntgeninden Zatürre (Pnömoni) Tespiti — Sıfırdan CNN
+# Göğüs Röntgeninden Zatürre (Pnömoni) Tespiti: Sıfırdan Eğitilen CNN
 
-Yapay Sinir Ağları dersi projesi. PneumoniaMNIST (MedMNIST v2 / MedMNIST+) üzerinde PyTorch ile
-**sıfırdan** kurulmuş bir evrişimli sinir ağı; hazır mimari veya önceden eğitilmiş ağırlık kullanılmaz.
+PneumoniaMNIST (MedMNIST v2 / MedMNIST+) üzerinde PyTorch ile **sıfırdan** kurulmuş bir evrişimli
+sinir ağı (CNN). Hazır mimari veya önceden eğitilmiş ağırlık kullanılmadı. Grad-CAM açıklamaları ve
+Gradio ile canlı tahmin arayüzü içerir.
 
-> ⚠️ Bu bir teşhis aracı değildir. Veri tek merkezli ve 1–5 yaş çocuk hastalara aittir.
+**Melih Buğra ACAR**, Bilgisayar Mühendisliği, Mühendislik Fakültesi, Bolu Abant İzzet Baysal
+Üniversitesi. Yapay Sinir Ağları dersi projesi, Güz Dönemi 2026.
+
+> ⚠️ **Bu bir teşhis aracı değildir.** Veri tek merkezden, 1–5 yaş çocuk hastalardan gelir.
+
+<p align="center"><a href="poster/poster.pdf"><img src="poster/poster.png" width="520"
+alt="Proje posteri"></a><br><sub>Poster (A2, PDF için tıklayın)</sub></p>
+
+## Sonuçlar
+
+| | Doğrulama (3 tohum) | Test (ana model, tek değerlendirme) |
+|---|---|---|
+| MCC | 0,968 ± 0,008 | 0,876 (%95 GA 0,839–0,911) |
+| F1 | 0,992 ± 0,002 | 0,954 (%95 GA 0,939–0,968) |
+| ROC-AUC | 0,999 | 0,992 (%95 GA 0,986–0,996) |
+| Duyarlılık / Özgüllük | 0,991 / 0,978 | 0,995 / 0,850 |
+
+Model zatürreyi neredeyse hiç kaçırmıyor (390 zatürre röntgeninden 2'si), ama test kümesindeki
+234 normal röntgenin 35'ini zatürre sanıyor. "Zatürre" çıktısı bu yüzden temkinle yorumlanmalıdır.
+
+Deneylerin özeti (doğrulama MCC'si, 3 tohum ortalaması):
+
+- **Çözünürlük:** 28 px 0,931 · 64 px 0,959 · 128 px 0,968.
+- **Modeller (128 px):** Dummy 0 · lojistik regresyon 0,877 · MLP 0,890 · CNN artırmasız 0,948 ·
+  CNN artırmalı 0,968.
+- **Eşik:** Doğrulamada seçilen eşik testte MCC'yi değiştirmedi; 0,50 kullanıldı.
+
+Tüm sayılar `results.json` dosyasında; gerekçeli kararlar `KARARLAR.md`, saatli kayıt `DURUM.md`
+dosyasında.
+
+## Hızlı başlangıç: arayüzü çalıştırma
+
+GUI modeli (`models/gui_model.pt`) repoda olduğu için arayüz için veri indirmek veya eğitim yapmak
+gerekmez.
+
+```powershell
+git clone https://github.com/MBugrAcar/zature-tespiti-cnn.git
+cd zature-tespiti-cnn
+python -m venv .venv
+.venv\Scripts\activate
+pip install torch gradio matplotlib
+python app.py
+```
+
+Tarayıcıda <http://127.0.0.1:7860> adresini açın ve bir röntgen yükleyin. Deneme görüntüleri
+`demo_ornekler/` klasöründe, sayfanın altında da tıklanabilir örnek olarak duruyor.
 
 ## Klasör yapısı
 
@@ -21,26 +67,29 @@ Yapay Sinir Ağları dersi projesi. PneumoniaMNIST (MedMNIST v2 / MedMNIST+) üz
 | `test_app.py` | Arayüzün tarayıcısız testi |
 | `poster/olustur.py` | Poster (HTML/CSS → Playwright → A2 PDF + PNG) |
 | `results.json` | Tüm sayısal sonuçlar (poster buradan doldurulur) |
+| `models/gui_model.pt` | Arayüzün kullandığı eğitilmiş model (eşik ve ayarlarla birlikte) |
 | `DURUM.md`, `KARARLAR.md`, `KAYNAKLAR.md` | İlerleme kaydı, gerekçeli kararlar, kaynaklar |
 | `demo_ornekler/` | GUI denemesi için testten 20 görüntü + `etiketler.csv` |
 
-## Kurulum (Windows, Python 3.11)
+## Tam kurulum (eğitim ve poster için; Windows, Python 3.11)
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install medmnist optuna gradio scikit-learn matplotlib jinja2 playwright pypdfium2 qrcode pillow
+pip install medmnist optuna gradio scikit-learn matplotlib jinja2 playwright pypdfium2 pillow
 # medmnist CPU'lu torch kurabilir; CUDA'lı torch'u SONRA kurun:
 pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
 python -c "import torch; print(torch.cuda.is_available())"
 playwright install chromium   # yalnız poster ve ekran görüntüsü için
 ```
 
-CUDA yoksa kod CPU'da da çalışır (eğitim yavaşlar).
+CUDA yoksa kod CPU'da da çalışır (eğitim yavaşlar). Geliştirmede kullanılan sürümler: torch 2.11.0+cu128,
+medmnist 3.0.2, gradio 6.33.0, optuna 5.1.0, scikit-learn 1.9.1, matplotlib 3.11.2.
 
 ## Veri
 
-Veri dosyaları `data/` altında beklenir. İndirmek için bir kez çalıştırın:
+Veri repoda yok (`.gitignore`); eğitim, deneyler ve `test_app.py` için gerekir. `data/` altına
+indirmek için bir kez çalıştırın:
 
 ```powershell
 python -c "from medmnist import PneumoniaMNIST as P; [P(split=s, download=True, root='data', size=z) for z in (28,64,128) for s in ('train','val','test')]"
@@ -67,7 +116,8 @@ python poster/ekran_goruntusu.py demo_01.png  # figures/gui_ekran.png + figures/
 python poster/olustur.py                    # poster/poster.pdf (A2) + poster.png
 ```
 
-Tüm seçimler yalnız train/val ile yapılır; test kümesi yalnız `--final` adımında okunur ve adım
+Repoda yalnız GUI modeli var; diğer deney modelleri (`models/<kimlik>.pt`) bu adımlar çalışınca
+yeniden üretilir. Tüm seçimler yalnız train/val ile yapılır; test kümesi yalnız `--final` adımında okunur ve adım
 bir kez çalışır (`results/FINAL_TEST_YAPILDI` bayrağı).
 
 ## Arayüz (canlı test)
@@ -87,22 +137,14 @@ yeniden boyutlandırma → (x/255 − 0,5)/0,5.
 1. `python app.py`
 2. Sayfanın altındaki "Demo örnekleri"nden birine tıklayın veya `demo_ornekler/` içinden bir PNG
    sürükleyin. Gerçek etiketler `demo_ornekler/etiketler.csv` dosyasındadır.
-3. Hocanın vereceği yeni röntgeni aynı şekilde yükleyin. Olasılık 0,4–0,6 aralığında ya da eşiğe
+3. Dışarıdan bir röntgeni aynı şekilde yükleyin. Olasılık 0,4–0,6 aralığında ya da eşiğe
    çok yakınsa arayüz "düşük güven" uyarısı gösterir.
 
 Tarayıcısız test: `python test_app.py`.
 
 ## Lisans ve kaynaklar
 Veri: MedMNIST (CC BY 4.0), kaynak veri Kermany vd. 2018 (CC BY 4.0). Ayrıntı: `KAYNAKLAR.md`.
+Posterdeki üniversite logosu Bolu Abant İzzet Baysal Üniversitesi'ne aittir.
 
-## Özet sonuçlar (ayrıntı: `results.json`, `DURUM.md`)
-
-| | Doğrulama (3 tohum) | Test (ana model, tek değerlendirme) |
-|---|---|---|
-| MCC | 0,968 ± 0,008 | 0,876 (%95 GA 0,839–0,911) |
-| F1 | 0,992 ± 0,002 | 0,954 (%95 GA 0,939–0,968) |
-| ROC-AUC | 0,999 | 0,992 (%95 GA 0,986–0,996) |
-| Duyarlılık / Özgüllük | 0,991 / 0,978 | 0,995 / 0,850 |
-
-Model zatürreyi neredeyse hiç kaçırmıyor, ama test kümesindeki normal röntgenlerin %15'ini zatürre
-sanıyor. Canlı testte "Zatürre" çıktısı bu yüzden temkinle yorumlanmalıdır.
+## İletişim
+mbugra3418@gmail.com
